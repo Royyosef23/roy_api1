@@ -73,7 +73,7 @@ def start_server():
     print("   - Weather: /weather/London")
     print("   - Forecast: /forecast/Paris")
     print("   - Metrics: /metrics")
-    print("\n⏹️  Press Ctrl+C to stop the server\n")
+    print("\n⏹  Press Ctrl+C to stop the server\n")
     
     try:
         # Import and run the app

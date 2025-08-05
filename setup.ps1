@@ -69,7 +69,7 @@ function Setup-PythonEnvironment {
     
     # Install requirements
     Write-Host "Installing Python dependencies..." -ForegroundColor Blue
-    pip install -r requirements.txt
+    pip install -r src\app\requirements.txt
     
     # Install development dependencies
     Write-Host "Installing development dependencies..." -ForegroundColor Blue

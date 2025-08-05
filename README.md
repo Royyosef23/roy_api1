@@ -7,47 +7,58 @@
 **חשוב מאוד:** פרויקט זה יוצר משאבים ב-Azure שעולים כסף!
 
 - **עלות משוערת**: 20-30$ לחודש
-- **חובה לקרוא**: `COST_SAFETY.md` לפני התחלה
-- **בדיקה ראשונה**: הרץ `.\scripts\aks-deploy.ps1 -Action cost-check`
+- **חובה לקרוא**: `docs/cost-management/COST_SAFETY.md` לפני התחלה
+- **בדיקה ראשונה**: הרץ `.\src\scripts\aks-deploy.ps1 -Action cost-check`
 
 **רשימת בדיקה לפני deploy:**
 
-- [ ] קרא את `COST_SAFETY.md` במלואו
+- [ ] קרא את `docs/cost-management/COST_SAFETY.md` במלואו
 - [ ] הגדר Azure Budget alerts
 - [ ] ודא שהגדרות העלויות נכונות
 - [ ] הכן תוכנית חירום לעצירת עלויות
 
-## ארכיטקטורת הפרויקט
+## מבנה הפרויקט המחודש
+
+**📁 מדריך מלא למבנה:** `PROJECT_STRUCTURE.md`
 
 ```
 roy_api1/
-├── app.py                          # אפליקציית Flask מזג אוויר
-├── requirements.txt                # תלויות Python
-├── Dockerfile                      # Docker image עבור production
-├── Dockerfile.dev                  # Docker image עבור development
-├── docker-compose.yml              # הרצה מקומית עם monitoring
-├── k8s/                           # Kubernetes manifests
-│   ├── namespace.yaml
-│   ├── configmap-secret.yaml
-│   ├── deployment.yaml
-│   ├── service.yaml
-│   ├── ingress.yaml
-│   └── hpa.yaml
-├── terraform/                     # Infrastructure as Code
-│   ├── providers.tf
-│   ├── variables.tf
-│   ├── main.tf
-│   └── outputs.tf
-├── .github/workflows/             # CI/CD Pipelines
-│   └── ci-cd.yaml
-├── gitops/                        # GitOps configuration
-│   └── application.yaml
-├── monitoring/                    # Monitoring setup
-│   ├── prometheus.yml
-│   └── weather_api_rules.yml
-└── tests/                         # בדיקות אוטומטיות
-    └── test_app.py
+├── src/                           # קוד מקור
+│   ├── app/                       # האפליקציה הראשית
+│   └── scripts/                   # סקריפטים וכלים
+├── infrastructure/                # Infrastructure as Code
+│   ├── terraform/                 # קבצי Terraform
+│   ├── k8s/                      # Kubernetes manifests
+│   └── docker/                   # Docker configurations
+├── docs/                         # תיעוד מסודר
+│   ├── cost-management/          # מדריכי עלויות
+│   ├── deployment/               # מדריכי פריסה
+│   ├── development/              # מדריכי פיתוח
+│   └── tutorials/                # מדריכי למידה
+├── ci-cd/                        # CI/CD ואוטומציה
+├── monitoring/                   # ניטור ותצפית
+└── tests/                        # בדיקות אוטומטיות
 ```
+
+## נקודות כניסה מהירות
+
+### למתחילים
+
+- **התחלה מהירה**: `docs/deployment/QUICKSTART.md`
+- **למידה בסיסית**: `docs/tutorials/QUICK_START.md`
+- **בטיחות עלויות**: `docs/cost-management/COST_SAFETY.md`
+
+### למפתחים
+
+- **מדריך תרומות**: `docs/development/CONTRIBUTING.md`
+- **הרצה מקומית**: `src/app/run_dev.py`
+- **הגדרת סביבה**: `setup.ps1`
+
+### לפריסה
+
+- **תכנון עלויות**: `docs/cost-management/`
+- **מדריך פריסה**: `docs/deployment/SAFE_DEPLOYMENT_PLAN.md`
+- **כלי פריסה**: `src/scripts/`
 
 ## התחלה מהירה
 
