@@ -1,3 +1,4 @@
+dev branch
 # Weather API DevOps Learning Project
 
 מיזם ללמידת DevOps עם AKS, קונטיינרים, GitOps ותהליכי CI/CD באמצעות אפליקציית Weather API.
