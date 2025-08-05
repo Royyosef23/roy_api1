@@ -1,0 +1,82 @@
+# Docker Compose for local development and testing
+version: '3.8'
+
+services:
+  # Weather API application
+  weather-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=development
+      - DEBUG=true
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY:-demo_key}
+    volumes:
+      - ./app.py:/app/app.py
+    depends_on:
+      - redis
+    networks:
+      - weather-network
+
+  # Redis for caching (optional)
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    networks:
+      - weather-network
+
+  # Prometheus for monitoring
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./monitoring/weather_api_rules.yml:/etc/prometheus/weather_api_rules.yml
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--web.enable-lifecycle'
+    networks:
+      - weather-network
+
+  # Grafana for dashboards
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana-storage:/var/lib/grafana
+    networks:
+      - weather-network
+
+  # Load testing with Apache Bench
+  loadtest:
+    image: httpd:alpine
+    depends_on:
+      - weather-api
+    networks:
+      - weather-network
+    entrypoint: |
+      sh -c "
+        apk add --no-cache apache2-utils curl &&
+        echo 'Waiting for weather-api to be ready...' &&
+        while ! curl -f http://weather-api:5000/health; do sleep 2; done &&
+        echo 'Running load test...' &&
+        ab -n 1000 -c 10 http://weather-api:5000/health &&
+        ab -n 500 -c 5 http://weather-api:5000/weather/London
+      "
+
+volumes:
+  grafana-storage:
+
+networks:
+  weather-network:
+    driver: bridge

@@ -1,0 +1,88 @@
+apiVersion: : apps/v1
+kind: Deployment
+metadata:
+  name: weather-api
+  namespace: weather-api
+  labels:
+    app: weather-api
+    version: v1
+spec:
+  replicas: 1  # Reduced from 3 to save resources
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0  # Changed to prevent downtime with single replica
+  selector:
+    matchLabels:
+      app: weather-api
+  template:
+    metadata:
+      labels:
+        app: weather-api
+        version: v1
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "5000"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+      - name: weather-api
+        image: royyosef23/weather-api:latest  # Replace with your registry
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 5000
+          name: http
+        env:
+        - name: PORT
+          valueFrom:
+            configMapKeyRef:
+              name: weather-api-config
+              key: PORT
+        - name: FLASK_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: weather-api-config
+              key: FLASK_ENV
+        - name: DEBUG
+          valueFrom:
+            configMapKeyRef:
+              name: weather-api-config
+              key: DEBUG
+        - name: OPENWEATHER_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: weather-api-secrets
+              key: OPENWEATHER_API_KEY
+        resources:
+          requests:
+            memory: "64Mi"   # Reduced from 128Mi
+            cpu: "50m"       # Reduced from 100m
+          limits:
+            memory: "128Mi"  # Reduced from 256Mi
+            cpu: "100m"      # Reduced from 200m
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 5000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1000
+          capabilities:
+            drop:
+            - ALL
+      securityContext:
+        fsGroup: 1000

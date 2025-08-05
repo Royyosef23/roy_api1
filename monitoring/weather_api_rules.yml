@@ -1,0 +1,80 @@
+groups:
+- name: weather_api_alerts
+  rules:
+  # High error rate alert
+  - alert: WeatherAPIHighErrorRate
+    expr: |
+      (
+        rate(flask_http_request_exceptions_total[5m]) /
+        rate(flask_http_request_total[5m])
+      ) > 0.1
+    for: 2m
+    labels:
+      severity: warning
+      service: weather-api
+    annotations:
+      summary: "High error rate detected for Weather API"
+      description: "Weather API error rate is {{ $value | humanizePercentage }} over the last 5 minutes"
+
+  # High response time alert
+  - alert: WeatherAPIHighLatency
+    expr: histogram_quantile(0.95, rate(flask_http_request_duration_seconds_bucket[5m])) > 2
+    for: 5m
+    labels:
+      severity: warning
+      service: weather-api
+    annotations:
+      summary: "High latency detected for Weather API"
+      description: "Weather API 95th percentile latency is {{ $value }}s over the last 5 minutes"
+
+  # Pod down alert
+  - alert: WeatherAPIPodDown
+    expr: up{job="weather-api"} == 0
+    for: 1m
+    labels:
+      severity: critical
+      service: weather-api
+    annotations:
+      summary: "Weather API pod is down"
+      description: "Weather API pod {{ $labels.instance }} has been down for more than 1 minute"
+
+  # High CPU usage
+  - alert: WeatherAPIHighCPU
+    expr: |
+      (
+        rate(container_cpu_usage_seconds_total{pod=~"weather-api.*"}[5m]) /
+        container_spec_cpu_quota{pod=~"weather-api.*"} * 100
+      ) > 80
+    for: 5m
+    labels:
+      severity: warning
+      service: weather-api
+    annotations:
+      summary: "High CPU usage for Weather API"
+      description: "Weather API CPU usage is {{ $value }}% over the last 5 minutes"
+
+  # High memory usage
+  - alert: WeatherAPIHighMemory
+    expr: |
+      (
+        container_memory_usage_bytes{pod=~"weather-api.*"} /
+        container_spec_memory_limit_bytes{pod=~"weather-api.*"} * 100
+      ) > 85
+    for: 5m
+    labels:
+      severity: warning
+      service: weather-api
+    annotations:
+      summary: "High memory usage for Weather API"
+      description: "Weather API memory usage is {{ $value }}% over the last 5 minutes"
+
+  # Low replica count
+  - alert: WeatherAPILowReplicaCount
+    expr: kube_deployment_status_replicas_available{deployment="weather-api"} < 2
+    for: 2m
+    labels:
+      severity: warning
+      service: weather-api
+    annotations:
+      summary: "Low replica count for Weather API"
+      description: "Weather API has only {{ $value }} replicas available"
